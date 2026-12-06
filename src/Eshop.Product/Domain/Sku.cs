@@ -1,18 +1,22 @@
+using Eshop.Core.Results;
+
 namespace Eshop.Product.Domain;
 
-public record Sku
+public sealed record Sku
 {
-    public string Value { get; init; }
+    private const int MaxLength = 32;
 
-    private Sku(string value) => Value = value; 
+    public string Value { get; private init; } = "";
 
-    public static Sku? Create(string value)
+    private Sku() { }
+
+    public static Result<Sku> Create(string value)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (string.IsNullOrWhiteSpace(value) || value.Trim().Length > MaxLength)
         {
-            return null;
+            return Error.Validation("Sku.Invalid", $"SKU is required and must be at most {MaxLength} characters.");
         }
 
-        return new Sku(value);
+        return new Sku { Value = value.Trim().ToUpperInvariant() };
     }
 }

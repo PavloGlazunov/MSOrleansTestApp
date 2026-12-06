@@ -1,7 +1,11 @@
 namespace Eshop.Shared.DTOs;
 
-public class OrderDto
-{
-    public IList<ProductDto> Items { get; set; }
-    public Guid CustomerId { get; set; }
-}
+public sealed record OrderDto(
+    Guid Id,
+    Guid CustomerId,
+    string Status,
+    IReadOnlyList<OrderItemDto> Items,
+    decimal Total,
+    string? Currency);
+
+public sealed record OrderItemDto(Guid ProductId, MoneyDto UnitPrice, int Quantity);

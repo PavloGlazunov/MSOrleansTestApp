@@ -1,23 +1,37 @@
-﻿using Eshop.Core.Domain;
-using Eshop.Shared.Domain;
+using Eshop.Core.Domain;
+using Eshop.Core.Results;
 
 namespace Eshop.Product.Domain;
 
-public class Product : IAggregateRoot
+public sealed class Product : AggregateRoot
 {
-    public Guid Id { get; }
-    public string Name { get; private set; }
-    
-    public Money Price { get; private set; }
-    
-    public Sku Sku { get; private set; }
-    
-    public Product(Guid id, string name, Money price, string skuValue)
+    public string Name { get; private set; } = "";
+    public Money Price { get; private set; } = null!;
+    public Sku Sku { get; private set; } = null!;
+
+    private Product() { }
+
+    public static Result<Product> Create(string name, Money price, Sku sku)
     {
-        Id = id;
-        Name = name;
-        Price = price;
-        Sku = Sku.Create(skuValue);
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return ProductErrors.NameRequired;
+        }
+
+        var product = new Product { Id = Guid.NewGuid(), Name = name.Trim(), Price = price, Sku = sku };
+        product.Raise(new ProductCreated(product.Id, sku.Value));
+        return product;
     }
 
+    public void ChangePrice(Money price)
+    {
+        if (price == Price)
+        {
+            return;
+        }
+
+        var oldPrice = Price;
+        Price = price;
+        Raise(new ProductPriceChanged(Id, oldPrice, price));
+    }
 }

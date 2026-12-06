@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Mapster" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eshop.Product\Eshop.Product.csproj" />
+    <ProjectReference Include="..\Eshop.Shared\Eshop.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

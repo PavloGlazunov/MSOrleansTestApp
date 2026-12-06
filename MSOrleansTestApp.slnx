@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Eshop.Core/Eshop.Core.csproj" />
+    <Project Path="src/Eshop.Shared/Eshop.Shared.csproj" />
+    <Project Path="src/Eshop.Customer/Eshop.Customer.csproj" />
+    <Project Path="src/Eshop.Customer.Application/Eshop.Customer.Application.csproj" />
+    <Project Path="src/Eshop.Product/Eshop.Product.csproj" />
+    <Project Path="src/Eshop.Product.Application/Eshop.Product.Application.csproj" />
+    <Project Path="src/Eshop.Order/Eshop.Order.csproj" />
+    <Project Path="src/Eshop.Order.Application/Eshop.Order.Application.csproj" />
+    <Project Path="src/Eshop.WebAPI/Eshop.WebAPI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Eshop.UnitTests/Eshop.UnitTests.csproj" />
+  </Folder>
+</Solution>

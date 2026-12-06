@@ -1,17 +1,17 @@
-using System.Reflection;
+using Eshop.Core.Messaging;
+using Eshop.Order.Application.Persistence;
+using Mapster;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Eshop.Order.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddApplication(this IServiceCollection serviceCollection)
+    public static IServiceCollection AddOrderApplication(this IServiceCollection services)
     {
-        var assemblyType = Assembly.GetAssembly(typeof(DependencyInjection));
-        
-        serviceCollection.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assemblyType));
-        serviceCollection.AddAutoMapper(assemblyType);
-
-        return serviceCollection;
+        var assembly = typeof(DependencyInjection).Assembly;
+        OrderMongoMap.Register();
+        TypeAdapterConfig.GlobalSettings.Scan(assembly);
+        return services.AddHandlers(assembly);
     }
 }

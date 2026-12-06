@@ -1,15 +1,35 @@
-﻿using Eshop.Core.Domain;
+using Eshop.Core.Domain;
+using Eshop.Core.Results;
 
 namespace Eshop.Customer.Domain;
 
-public class Customer : IAggregateRoot
+public sealed class Customer : AggregateRoot
 {
-    public Guid Id { get; }
-    public string Email { get; private set; }
-    
-    public Customer(Guid id, string email)
+    public Email Email { get; private set; } = null!;
+    public string Name { get; private set; } = "";
+
+    private Customer() { }
+
+    public static Result<Customer> Create(Email email, string name)
     {
-        Id = id;
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return CustomerErrors.NameRequired;
+        }
+
+        var customer = new Customer { Id = Guid.NewGuid(), Email = email, Name = name.Trim() };
+        customer.Raise(new CustomerRegistered(customer.Id, email.Value));
+        return customer;
+    }
+
+    public void ChangeEmail(Email email)
+    {
+        if (email == Email)
+        {
+            return;
+        }
+
         Email = email;
+        Raise(new CustomerEmailChanged(Id, email.Value));
     }
 }

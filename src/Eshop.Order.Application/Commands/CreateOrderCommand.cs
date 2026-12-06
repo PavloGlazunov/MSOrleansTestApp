@@ -1,6 +1,7 @@
-using Eshop.Core.Domain;
-using Eshop.Shared.DTOs;
+using Eshop.Core.Messaging;
 
 namespace Eshop.Order.Application.Commands;
 
-public record CreateOrderCommand(OrderDto Order) : ICommand;
+public sealed record CreateOrderCommand(Guid CustomerId, IReadOnlyList<OrderLine> Items) : ICommand<Guid>;
+
+public sealed record OrderLine(Guid ProductId, int Quantity);

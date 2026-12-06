@@ -1,28 +1,15 @@
-﻿using AutoMapper;
-using MediatR;
+using Eshop.Core.Infrastructure;
+using Eshop.Core.Messaging;
+using Eshop.Core.Results;
 using Eshop.Order.Application.Queries;
-using Eshop.Order.Ports;
 using Eshop.Shared.DTOs;
-using Eshop.Core.Infrastrusture;
-using Eshop.Order.Domain;
+using Mapster;
 
-namespace Eshop.Order.Application.QueryHandlers
+namespace Eshop.Order.Application.QueryHandlers;
+
+public sealed class GetOrdersQueryHandler(IRepository<Domain.Order> orders)
+    : IQueryHandler<GetOrdersQuery, IReadOnlyList<OrderDto>>
 {
-    public class GetOrdersQueryHandler : IRequestHandler<GetOrdersQuery, IList<OrderDto>>
-    {
-        private readonly IRepository<Domain.Order> _orderRepository;
-        private readonly IMapper _mapper;
-
-        public GetOrdersQueryHandler(IRepository<Domain.Order> orderRepository, IMapper mapper)
-        {
-            _orderRepository = orderRepository;
-            _mapper = mapper;
-        }
-
-        public async Task<IList<OrderDto>> Handle(GetOrdersQuery request, CancellationToken cancellationToken)
-        {
-            var orders = await _orderRepository.FindAll();
-            return _mapper.Map<IList<Domain.Order>, IList<OrderDto>>(orders);
-        }
-    }
+    public async Task<Result<IReadOnlyList<OrderDto>>> Handle(GetOrdersQuery query, CancellationToken cancellationToken) =>
+        (await orders.FindAll(cancellationToken)).Adapt<List<OrderDto>>();
 }

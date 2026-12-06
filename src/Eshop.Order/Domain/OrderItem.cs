@@ -1,22 +1,23 @@
 using Eshop.Core.Domain;
-using Eshop.Shared.Domain;
 
 namespace Eshop.Order.Domain;
 
-public class OrderItem : IEntity
+public sealed class OrderItem : IEntity
 {
-    public Guid Id { get; }
-    public Guid OrderId { get; private set; }
-    
+    public Guid Id { get; private set; }
     public Guid ProductId { get; private set; }
-    
-    public Money Price { get; private set; }
+    public Money UnitPrice { get; private set; } = null!;
+    public int Quantity { get; private set; }
 
-    public OrderItem(Guid id, Guid orderId, Guid productId, Money price)
+    private OrderItem() { }
+
+    internal OrderItem(Guid productId, Money unitPrice, int quantity)
     {
-        Id = id;
-        OrderId = orderId;
+        Id = Guid.NewGuid();
         ProductId = productId;
-        Price = price;
+        UnitPrice = unitPrice;
+        Quantity = quantity;
     }
+
+    internal void Increase(int quantity) => Quantity += quantity;
 }

@@ -11,6 +11,7 @@
     <Project Path="src/Eshop.WebAPI/Eshop.WebAPI.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Eshop.IntegrationTests/Eshop.IntegrationTests.csproj" />
     <Project Path="tests/Eshop.UnitTests/Eshop.UnitTests.csproj" />
   </Folder>
 </Solution>

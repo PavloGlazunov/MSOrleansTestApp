@@ -129,15 +129,28 @@ dotnet build MSOrleansTestApp.slnx
 dotnet run --project src/Eshop.WebAPI
 ```
 
+To run MongoDB and the API together in containers instead:
+
+```bash
+podman compose up -d --build   # or: docker compose up -d --build
+```
+
+The API is then on `http://localhost:5082` (override with `API_PORT`), MongoDB on `localhost:27017` (`MONGO_PORT`). Data lives in the `mongo-data` volume. Stop with `podman compose down`.
+
 In Development the API listens on `http://localhost:5082`, the Scalar UI is at `/scalar` and the OpenAPI document is at `/openapi/v1.json`. The connection string lives in the `MongoDb` section of `src/Eshop.WebAPI/appsettings.json`.
 
 ## Tests
 
-The tests use xUnit v3 on Microsoft.Testing.Platform (enabled in `global.json`). They cover domain rules, command handlers with an in-memory repository, mapping, event publishing, and BSON round-trips of the aggregates, so none of them need a running MongoDB.
+Both test projects use xUnit v3 on Microsoft.Testing.Platform (enabled in `global.json`).
+
+`tests/Eshop.UnitTests` covers domain rules, command handlers with an in-memory repository, mapping, event publishing and BSON round-trips of the aggregates. It doesn't need MongoDB.
+
+`tests/Eshop.IntegrationTests` runs the real API in memory with `WebApplicationFactory` against a MongoDB container started by Testcontainers. It checks every endpoint over HTTP, including the error responses, and looks at the stored documents. One container serves the whole run, and each test creates its own data with unique emails and SKUs. You need a Docker-compatible engine. Podman works too, as long as it exposes the `docker_engine` pipe or `DOCKER_HOST` points at it.
 
 ```bash
 dotnet test --solution MSOrleansTestApp.slnx
 dotnet test --project tests/Eshop.UnitTests --filter-class "*OrderTests"
+dotnet test --project tests/Eshop.IntegrationTests
 ```
 
 ## Next stage

@@ -1,0 +1,30 @@
+name: eshop
+
+services:
+  mongo:
+    image: docker.io/library/mongo:8
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-5082}:8080"
+    environment:
+      # Development exposes /scalar and /openapi/v1.json
+      ASPNETCORE_ENVIRONMENT: Development
+      MongoDb__ConnectionString: mongodb://mongo:27017/
+      MongoDb__DatabaseName: EShop
+
+volumes:
+  mongo-data:

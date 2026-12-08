@@ -1,5 +1,5 @@
 using Eshop.Core.Infrastructure;
-using Eshop.Order.Application;
+using Eshop.Order.Infrastructure;
 using Eshop.Order.Domain;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
@@ -11,7 +11,7 @@ namespace Eshop.UnitTests.Application;
 /// <summary>BSON round-trips without a server: private constructors, private setters and the Order items field.</summary>
 public class PersistenceMappingTests
 {
-    static PersistenceMappingTests() => new ServiceCollection().AddOrderApplication().AddInfrastructure();
+    static PersistenceMappingTests() => new ServiceCollection().AddOrderInfrastructure().AddInfrastructure();
 
     private static T RoundTrip<T>(T entity) => BsonSerializer.Deserialize<T>(entity.ToBsonDocument());
 

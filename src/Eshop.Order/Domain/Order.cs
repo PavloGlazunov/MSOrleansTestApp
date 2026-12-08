@@ -17,9 +17,11 @@ public sealed class Order : AggregateRoot
 
     private Order() { }
 
-    public static Order Create(Guid customerId)
+    public static Order Create(Guid customerId) => Create(Guid.NewGuid(), customerId);
+
+    public static Order Create(Guid id, Guid customerId)
     {
-        var order = new Order { Id = Guid.NewGuid(), CustomerId = customerId, Status = OrderStatus.Draft };
+        var order = new Order { Id = id, CustomerId = customerId, Status = OrderStatus.Draft };
         order.Raise(new OrderCreated(order.Id, customerId));
         return order;
     }

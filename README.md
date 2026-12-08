@@ -2,7 +2,7 @@
 
 A learning project. I'm building a small e-shop to practice Domain-Driven Design and CQRS on .NET, with the end goal of adding actors through Microsoft Orleans.
 
-The work is split into stages. This README describes stage 1: a DDD + CQRS base that Orleans will be added to later. There is no Orleans code in the repository yet.
+The work is split into stages. Stage 1 is a DDD + CQRS base. Stage 2 adds Microsoft Orleans on top of it: orders are now handled by an `OrderGrain` (see "Stage 2: Orleans" below). Customer and Product are still plain handlers over the repository.
 
 ## Stage 1 at a glance
 
@@ -26,13 +26,14 @@ src/
   Eshop.Product               Product domain
   Eshop.Product.Application   Product commands, queries, handlers, mapping
   Eshop.Order                 Order domain
-  Eshop.Order.Application     Order commands, queries, handlers, event handlers, mapping
+  Eshop.Order.Application     Order commands, queries, handlers, event handlers, mapping, IOrderGrain (port)
+  Eshop.Order.Infrastructure  OrderGrain, Orleans serializer surrogates, Order MongoDB mapping
   Eshop.WebAPI                the single HTTP host
 tests/
   Eshop.UnitTests
 ```
 
-Each context has a domain project and an application project. The Order domain knows customers and products only by id. When an order is created or an item is added, `Eshop.Order.Application` loads the customer and product through their repositories, checks that they exist and takes the current product price.
+Each context has a domain project and an application project; Order also has an infrastructure project (dependencies point inward: Infrastructure -> Application -> Domain). The Order domain knows customers and products only by id. When an order is created or an item is added, `Eshop.Order.Application` loads the customer and product through their repositories, checks that they exist and takes the current product price.
 
 ## How a request flows
 
@@ -153,6 +154,23 @@ dotnet test --project tests/Eshop.UnitTests --filter-class "*OrderTests"
 dotnet test --project tests/Eshop.IntegrationTests
 ```
 
+## Stage 2: Orleans
+
+Problem in stage 1: order handlers load the aggregate, change it and replace the document, with no concurrency control. Two parallel `POST /orders/{id}/items` could overwrite each other. Now there is one `OrderGrain` per order id (interface `IOrderGrain` in `Eshop.Order.Application/Grains`, implementation in `Eshop.Order.Infrastructure/Grains`). A grain processes one call at a time, so all changes to one order are serialized.
+
+```
+endpoint -> handler -> IOrderGrain -> Order (domain) -> IRepository<Order> -> MongoDB
+                                  \-> IEventPublisher -> IEventHandler<T>
+```
+
+- **Handlers** still do the cross-aggregate reads (customer exists, current product price) and then call the grain with already priced lines (`PricedOrderLine`). Confirm, cancel and remove are one-line forwards.
+- **The grain** loads the order from `IRepository<Order>` on activation, applies the domain method, saves with `Update`, then publishes the events. If saving throws, the grain deactivates itself so the next call reloads the stored state instead of using a change that never reached the database.
+- **Storage** is unchanged: no Orleans storage provider, the same `OrderCollection` documents, and query handlers still read MongoDB directly (the read side of CQRS).
+- **Results across grain calls:** the `Result` union does not cross the grain boundary. Grain methods return `Error?` (`null` means success) and handlers convert it back with `ToResult()`. `Error` is serialized through a surrogate (`ErrorSurrogate`), so `Eshop.Core` has no Orleans dependency.
+- **Hosting:** the silo runs inside `Eshop.WebAPI` (`UseOrleans`, localhost clustering). It listens on ports 11111 (silo) and 30000 (gateway) by default; override with `Orleans:SiloPort` / `Orleans:GatewayPort`. The integration tests use 21111/31000, so they can run next to a local API. Run only one API instance per machine (or give each its own ports).
+
+Unit tests for the order handlers run against an in-process silo (`Microsoft.Orleans.TestingHost`) with a fake repository that stores BSON snapshots, so they also cover lost updates and the failed-save path. Integration tests include 20 parallel add-item requests that must all be counted.
+
 ## Next stage
 
-Stage 2 is where Orleans comes in, on top of this base.
+Not planned yet. Candidates: grains for Customer and Product, stock reservation on confirm, Orleans streams for domain events, a separate silo host.

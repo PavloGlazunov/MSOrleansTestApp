@@ -7,8 +7,3 @@ public interface IEventHandler<in TEvent>
 {
     Task Handle(TEvent @event, CancellationToken cancellationToken);
 }
-
-public interface IEventPublisher
-{
-    Task Publish(IEnumerable<IEvent> events, CancellationToken cancellationToken);
-}

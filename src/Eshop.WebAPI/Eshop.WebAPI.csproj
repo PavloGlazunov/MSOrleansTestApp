@@ -2,12 +2,13 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Orleans.Server" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Eshop.Customer.Application\Eshop.Customer.Application.csproj" />
-    <ProjectReference Include="..\Eshop.Order.Application\Eshop.Order.Application.csproj" />
+    <ProjectReference Include="..\Eshop.Order.Infrastructure\Eshop.Order.Infrastructure.csproj" />
     <ProjectReference Include="..\Eshop.Product.Application\Eshop.Product.Application.csproj" />
   </ItemGroup>
 

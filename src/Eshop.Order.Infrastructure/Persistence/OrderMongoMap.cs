@@ -1,7 +1,7 @@
 using Eshop.Core.Infrastructure;
 using MongoDB.Bson.Serialization;
 
-namespace Eshop.Order.Application.Persistence;
+namespace Eshop.Order.Infrastructure.Persistence;
 
 internal static class OrderMongoMap
 {

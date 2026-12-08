@@ -57,6 +57,20 @@ public class OrderApiTests(EshopApiFactory factory) : ApiTest(factory)
     }
 
     [Fact]
+    public async Task AddItem_ConcurrentRequests_DoNotLoseUpdates()
+    {
+        var product = await CreateProduct(2m);
+        var orderId = await CreateOrder();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => AddItem(orderId, product, 1)));
+
+        Assert.All(responses, AssertNoContent);
+        var order = await Get<OrderDto>($"/orders/{orderId}");
+        Assert.Equal(20, Assert.Single(order.Items).Quantity);
+        Assert.Equal(40m, order.Total);
+    }
+
+    [Fact]
     public async Task AddItem_ZeroQuantity_Returns400() =>
         await AssertProblem(await AddItem(await CreateOrder(), await CreateProduct(1m), 0), HttpStatusCode.BadRequest, "Order.InvalidQuantity");
 

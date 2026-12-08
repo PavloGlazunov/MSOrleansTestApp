@@ -26,6 +26,9 @@ public sealed class EshopApiFactory : WebApplicationFactory<Program>, IAsyncLife
     {
         builder.UseSetting("MongoDb:ConnectionString", _mongo.GetConnectionString());
         builder.UseSetting("MongoDb:DatabaseName", "EShopTests");
+        // Own silo ports so tests don't clash with a locally running API (defaults 11111/30000).
+        builder.UseSetting("Orleans:SiloPort", "21111");
+        builder.UseSetting("Orleans:GatewayPort", "31000");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
         builder.UseSetting("Logging:LogLevel:Microsoft.AspNetCore.HttpsPolicy", "Error");
     }

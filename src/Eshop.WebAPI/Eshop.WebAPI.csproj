@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <PackageReference Include="Aspire.MongoDB.Driver" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.Orleans.Server" />
     <PackageReference Include="Scalar.AspNetCore" />
@@ -10,6 +11,7 @@
     <ProjectReference Include="..\Eshop.Customer.Application\Eshop.Customer.Application.csproj" />
     <ProjectReference Include="..\Eshop.Order.Infrastructure\Eshop.Order.Infrastructure.csproj" />
     <ProjectReference Include="..\Eshop.Product.Application\Eshop.Product.Application.csproj" />
+    <ProjectReference Include="..\Eshop.ServiceDefaults\Eshop.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>

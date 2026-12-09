@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Eshop.AppHost/Eshop.AppHost.csproj" />
     <Project Path="src/Eshop.Core/Eshop.Core.csproj" />
+    <Project Path="src/Eshop.ServiceDefaults/Eshop.ServiceDefaults.csproj" />
     <Project Path="src/Eshop.Shared/Eshop.Shared.csproj" />
     <Project Path="src/Eshop.Customer/Eshop.Customer.csproj" />
     <Project Path="src/Eshop.Customer.Application/Eshop.Customer.Application.csproj" />

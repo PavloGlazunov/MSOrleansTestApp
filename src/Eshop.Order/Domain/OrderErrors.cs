@@ -12,6 +12,8 @@ public static class OrderErrors
 
     public static Error NotFound(Guid id) => Error.NotFound("Order.NotFound", $"Order '{id}' was not found.");
 
+    public static Error AlreadyExists(Guid id) => Error.Conflict("Order.AlreadyExists", $"Order '{id}' already exists.");
+
     public static Error NotDraft(OrderStatus status) =>
         Error.Conflict("Order.NotDraft", $"Order is {status}; only draft orders can be changed.");
 

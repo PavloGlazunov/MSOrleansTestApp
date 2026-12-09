@@ -7,5 +7,3 @@ public sealed record OrderDto(
     IReadOnlyList<OrderItemDto> Items,
     decimal Total,
     string? Currency);
-
-public sealed record OrderItemDto(Guid ProductId, MoneyDto UnitPrice, int Quantity);

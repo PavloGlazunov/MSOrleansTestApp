@@ -8,6 +8,7 @@
     <Project Path="src/Eshop.Product.Application/Eshop.Product.Application.csproj" />
     <Project Path="src/Eshop.Order/Eshop.Order.csproj" />
     <Project Path="src/Eshop.Order.Application/Eshop.Order.Application.csproj" />
+    <Project Path="src/Eshop.Order.Infrastructure/Eshop.Order.Infrastructure.csproj" />
     <Project Path="src/Eshop.WebAPI/Eshop.WebAPI.csproj" />
   </Folder>
   <Folder Name="/tests/">

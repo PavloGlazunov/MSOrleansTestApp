@@ -138,7 +138,17 @@ podman compose up -d --build   # or: docker compose up -d --build
 
 The API is then on `http://localhost:5082` (override with `API_PORT`), MongoDB on `localhost:27017` (`MONGO_PORT`). Data lives in the `mongo-data` volume. Stop with `podman compose down`.
 
-In Development the API listens on `http://localhost:5082`, the Scalar UI is at `/scalar` and the OpenAPI document is at `/openapi/v1.json`. The connection string lives in the `MongoDb` section of `src/Eshop.WebAPI/appsettings.json`.
+In Development the API listens on `http://localhost:5082`, the Scalar UI is at `/scalar` and the OpenAPI document is at `/openapi/v1.json`. The connection string is `ConnectionStrings:eshop` in `src/Eshop.WebAPI/appsettings.Development.json` (database name is part of the URL). Outside Development there is no default: set `ConnectionStrings__eshop`, otherwise the host fails at startup.
+
+### Aspire
+
+`Eshop.AppHost` starts MongoDB (own container, random host port, `eshop-aspire-mongo-data` volume) and the API with one command, and opens the Aspire dashboard with logs, traces (HTTP -> Orleans grain -> Mongo) and metrics:
+
+```bash
+dotnet run --project src/Eshop.AppHost   # Podman must be running (ASPIRE_CONTAINER_RUNTIME=podman is set in launchSettings.json)
+```
+
+The dashboard URL is printed to the console. `Eshop.ServiceDefaults` holds OpenTelemetry and the `/health` and `/alive` endpoints (Development only). Aspire is dev orchestration only; compose and the Dockerfile stay the deployment path.
 
 ## Tests
 

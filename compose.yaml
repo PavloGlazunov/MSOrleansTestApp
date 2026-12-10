@@ -23,8 +23,7 @@ services:
     environment:
       # Development exposes /scalar and /openapi/v1.json
       ASPNETCORE_ENVIRONMENT: Development
-      MongoDb__ConnectionString: mongodb://mongo:27017/
-      MongoDb__DatabaseName: EShop
+      ConnectionStrings__eshop: mongodb://mongo:27017/EShop
 
 volumes:
   mongo-data:
